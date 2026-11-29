@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Casse-code</title>
-  <meta name="description" content="Casse-code, un Mastermind jouable : devinez le code couleur." />
+  <meta name="description" content="Casse-code : devinez le code couleur grâce aux indices de chaque essai." />
   <meta name="theme-color" content="#140f0c" />
   <link href="../../polices/5fa477b6.css" rel="stylesheet">
   <style>
@@ -35,6 +35,38 @@
       margin-inline: auto;
       display: flex;
       flex-direction: column;
+      padding-top: calc(4.2rem + env(safe-area-inset-top, 0px));
+    }
+    .back-link {
+      position: fixed;
+      top: max(5px, env(safe-area-inset-top, 0px));
+      left: max(5px, env(safe-area-inset-left, 0px));
+      z-index: 20;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 58px;
+      background: #4A7CCC;
+      color: white;
+      text-decoration: none;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.05;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .back-link:hover { filter: brightness(1.08); }
+    .back-link:active { transform: scale(.95); }
+    @media (max-width: 380px) {
+      .back-link { width: 54px; height: 54px; font-size: 9.5px; }
+    }
+    @media (max-height: 690px) {
+      .back-link { width: 48px; height: 48px; font-size: 8.5px; }
+      .shell { padding-top: calc(3.6rem + env(safe-area-inset-top, 0px)); }
     }
     .shell.menu { overflow-y: auto; }
     .shell.play { overflow: hidden; }
@@ -146,6 +178,7 @@
 <script src="../../hors-connexion.js"></script>
 </head>
 <body>
+  <a class="back-link" href="../../">Retour<br>à<br>l'accueil</a>
   <div id="app"></div>
   <script>
     const PEGS = ["Rouge", "Bleu", "Vert", "Jaune", "Orange", "Blanc", "Gris", "Bordeaux"];
@@ -411,7 +444,7 @@
         return '<button type="button" class="level' + (on ? " is-on" : "") + '" data-act="pick" data-id="' + item.id + '" role="radio" aria-checked="' + on + '"><strong>' + item.label + "</strong><small>" + item.detail + "</small>" + (best != null ? "<small>Record : " + best + " essai" + (best > 1 ? "s" : "") + "</small>" : "") + "</button>";
       }).join("");
       return '<div class="shell menu"><div class="pad safe-bottom">' +
-        '<header class="row-head"><div><div class="logo" aria-hidden="true"><i style="background:#d13b32"></i><i style="background:#2a62d0"></i><i style="background:#e6b325"></i><i style="background:#e06a22"></i></div><p class="kicker">Mastermind</p><h1>Casse-code</h1></div><div class="actions">' +
+        '<header class="row-head"><div><div class="logo" aria-hidden="true"><i style="background:#d13b32"></i><i style="background:#2a62d0"></i><i style="background:#e6b325"></i><i style="background:#e06a22"></i></div><h1>Casse-code</h1></div><div class="actions">' +
         '<button type="button" class="icon-btn" data-act="mute" aria-label="' + (state.muted ? "Activer le son" : "Couper le son") + '">' + iconSound() + "</button>" +
         '<button type="button" class="icon-btn" data-act="help" aria-label="Règles">' + iconHelp() + "</button></div></header>" +
         '<p class="dim">Un code est caché. Chaque essai dit ce qui est juste — jamais quelle case.</p>' +
@@ -458,7 +491,7 @@
           '</p><div class="code-line"><span class="dim" style="font-size:0.9rem">Code</span>' + state.secret.map((t) => peg(t, "md")).join("") + "</div>" +
           '<div class="bar"><button type="button" class="btn btn-primary grow" data-act="again">Rejouer</button><button type="button" class="btn btn-ghost" data-act="menu">Menu</button></div></div>';
       }
-      return '<div class="shell play"><header class="row-head" style="padding:1rem 1rem 0.75rem"><div><p class="kicker">Mastermind</p><h1>Casse-code</h1><p class="dim" style="margin-top:0.25rem;font-size:0.9rem">' + lv.label + " · " + (state.status === "playing" ? "essai " + (state.history.length + 1) + " / " + lv.tries : state.history.length + " essai" + (state.history.length > 1 ? "s" : "")) + '</p></div><div class="actions"><button type="button" class="icon-btn" data-act="mute" aria-label="' + (state.muted ? "Activer le son" : "Couper le son") + '">' + iconSound() + '</button><button type="button" class="icon-btn" data-act="help" aria-label="Règles">' + iconHelp() + '</button></div></header>' +
+      return '<div class="shell play"><header class="row-head" style="padding:1rem 1rem 0.75rem"><div><h1>Casse-code</h1><p class="dim" style="margin-top:0.25rem;font-size:0.9rem">' + lv.label + " · " + (state.status === "playing" ? "essai " + (state.history.length + 1) + " / " + lv.tries : state.history.length + " essai" + (state.history.length > 1 ? "s" : "")) + '</p></div><div class="actions"><button type="button" class="icon-btn" data-act="mute" aria-label="' + (state.muted ? "Activer le son" : "Couper le son") + '">' + iconSound() + '</button><button type="button" class="icon-btn" data-act="help" aria-label="Règles">' + iconHelp() + '</button></div></header>' +
         '<div class="case board' + (state.shaking ? " is-shaking" : "") + '"><div class="rack">' + rows + "</div></div>" +
         '<footer class="foot safe-bottom"><p class="note dim" aria-live="polite">' + esc(state.note ?? (state.status === "playing" ? lv.rule : "")) + "</p>" + footer + "</footer>" + helpSheet() + "</div>";
     }
