@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anagrammes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+        
+        h1 {
+            color: #2c5aa0;
+            margin-bottom: 10px;
+        }
+        
+        .home-btn-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .selection {
+            margin: 30px 0;
+        }
+        
+        button {
+            padding: 12px 24px;
+            margin: 10px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            background-color: #4a90e2;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background-color: #357abd;
+            transform: scale(1.05);
+        }
+        
+        .game-area {
+            display: none;
+        }
+        
+        .scrambled {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+            min-height: 120px;
+        }
+        
+        .letter-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: #ff6b6b;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            border: 3px solid #fff;
+        }
+        
+        .letter-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .letter-btn.used {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        .slots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 40px 0;
+            min-height: 90px;
+        }
+        
+        .slot {
+            width: 70px;
+            height: 70px;
+            border: 3px dashed #aaa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            background-color: white;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        .message {
+            font-size: 24px;
+            margin: 20px 0;
+            min-height: 40px;
+            font-weight: bold;
+        }
+        
+        .success {
+            color: #27ae60;
+            animation: pop 0.5s;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0.5); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .word-list {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+        }
+    </style>
+<script src="../../hors-connexion.js"></script>
+</head>
+<body>
+    <div class="home-btn-container">
+        <a href="../../" style="display: inline-block; padding: 8px 14px; background-color: #6BA3FF; color: white; text-decoration: none; border-radius: 50px; font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; text-align: center;">
+            Retour<br>à<br> l'accueil
+        </a>
+    </div>
+
+    <div class="container">
+        <h1>Anagrammes</h1>
+        <p>Sélectionnez la longueur des mots :</p>
+        
+        <div class="selection" id="selection-screen">
+            <button onclick="startGame(5)">5 lettres</button>
+            <button onclick="startGame(6)">6 lettres</button>
+            <button onclick="startGame(7)">7 lettres et +</button>
+        </div>
+        
+        <div class="game-area" id="game-screen">
+            <div id="level-info" style="font-size: 20px; margin-bottom: 10px;"></div>
+            
+            <div class="scrambled" id="scrambled-area"></div>
+            
+            <div class="slots" id="slots-area"></div>
+            
+            <div class="controls">
+                <button onclick="checkWord()">Vérifier</button>
+                <button onclick="resetWord()">Effacer</button>
+                <button onclick="giveUp()">Solution</button>
+                <button onclick="newWord()">Nouveau mot</button>
+            </div>
+            
+            <div class="message" id="message"></div>
+            
+            <button onclick="backToMenu()" style="background-color: #e74c3c;">Retour au menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Listes de mots (environ 50 par catégorie)
+        const words5 = [
+            "aimer","arbre","apres","assez","avant","avoir","boire","cadre","calme","cause",
+            "chaud","chien","coeur","cours","danse","ecole","enfin","faute","femme","force",
+            "froid","grace","grand","habit","heure","jeune","jouer","livre","moins","petit",
+            "piece","place","porte","route","salle","table","terre","trois","venir","vivre",
+            "ville","notes","paris","cette","entre","comme","etait","alors","ainsi","aussi"
+        ];
+        
+        const words6 = [
+            "accord","action","argent","autour","avenir","balade","banque","besoin","bureau","cadeau",
+            "camion","carton","centre","cheval","client","danger","dehors","dessin","droite","effort",
+            "emploi","encore","enfant","equipe","espace","erreur","garcon","gateau","jamais","jardin",
+            "maison","minute","miroir","nature","orange","parler","parole","partie","projet","regard",
+            "france","autres","depuis","annees","groupe","contre","saison","region","partie","equipe"
+        ];
+        
+        const words7 = [
+            "premier","commune","famille","general","devient","nouveau","pendant","village","periode","bonheur",
+            "cerveau","chambre","cheveux","choisir","conseil","culture","douleur","ecouter","ensuite","energie",
+            "honneur","lecture","lumiere","magasin","mariage","melange","message","naturel","obtenir","pensees",
+            "prendre","reussir","tableau","terrain","absence","accueil","ajouter","arriver","clavier","montrer"
+        ];
+        
+        let currentWords = [];
+        let currentWord = "";
+        let scrambled = [];
+        let selectedLetters = [];
+        let currentLength = 5;
+        
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+        
+        function startGame(length) {
+            currentLength = length;
+            if (length === 5) currentWords = words5;
+            else if (length === 6) currentWords = words6;
+            else currentWords = words7;
+            
+            document.getElementById("selection-screen").style.display = "none";
+            document.getElementById("game-screen").style.display = "block";
+            
+            newWord();
+        }
+        
+        function newWord() {
+            // Choisir un mot aléatoire
+            const index = Math.floor(Math.random() * currentWords.length);
+            currentWord = currentWords[index].toUpperCase();
+            
+            // Mélanger les lettres
+            scrambled = currentWord.split('');
+            scrambled = shuffle(scrambled);
+            
+            selectedLetters = [];
+            
+            // Afficher les lettres mélangées (ronds)
+            const scrambledArea = document.getElementById("scrambled-area");
+            scrambledArea.innerHTML = "";
+            
+            scrambled.forEach((letter, i) => {
+                const btn = document.createElement("div");
+                btn.className = "letter-btn";
+                btn.textContent = letter;
+                btn.onclick = () => selectLetter(i, btn);
+                scrambledArea.appendChild(btn);
+            });
+            
+            // Créer les slots
+            const slotsArea = document.getElementById("slots-area");
+            slotsArea.innerHTML = "";
+            for (let i = 0; i < currentWord.length; i++) {
+                const slot = document.createElement("div");
+                slot.className = "slot";
+                slot.dataset.index = i;
+                slotsArea.appendChild(slot);
+            }
+            
+            document.getElementById("level-info").textContent = `Mots de ${currentLength} lettres`;
+            document.getElementById("message").innerHTML = "";
+        }
+        
+        function selectLetter(index, btnElement) {
+            if (selectedLetters.length >= currentWord.length) return;
+            
+            const letter = scrambled[index];
+            selectedLetters.push(letter);
+            
+            // Marquer comme utilisée
+            btnElement.classList.add("used");
+            
+            // Mettre à jour les slots
+            updateSlots();
+        }
+        
+        function updateSlots() {
+            const slots = document.querySelectorAll(".slot");
+            slots.forEach((slot, i) => {
+                if (i < selectedLetters.length) {
+                    slot.textContent = selectedLetters[i];
+                    slot.style.borderStyle = "solid";
+                    slot.style.borderColor = "#4a90e2";
+                } else {
+                    slot.textContent = "";
+                    slot.style.borderStyle = "dashed";
+                    slot.style.borderColor = "#aaa";
+                }
+            });
+        }
+        
+        function checkWord() {
+            const guess = selectedLetters.join("");
+            const messageEl = document.getElementById("message");
+            
+            if (guess.length !== currentWord.length) {
+                messageEl.textContent = "Complétez le mot !";
+                messageEl.className = "";
+                return;
+            }
+            
+            if (guess === currentWord) {
+                messageEl.innerHTML = `🎉 Bravo ! Le mot était <strong>${currentWord}</strong>`;
+                messageEl.className = "success";
+                
+                // Désactiver les boutons de lettres
+                document.querySelectorAll(".letter-btn").forEach(btn => btn.classList.add("used"));
+            } else {
+                messageEl.textContent = "Ce n'est pas le bon mot. Essayez encore !";
+                messageEl.className = "";
+            }
+        }
+        
+        function resetWord() {
+            selectedLetters = [];
+            updateSlots();
+            
+            // Réactiver toutes les lettres
+            document.querySelectorAll(".letter-btn").forEach(btn => {
+                btn.classList.remove("used");
+            });
+        }
+        
+        function giveUp() {
+            const messageEl = document.getElementById("message");
+            messageEl.innerHTML = `La solution était <strong>${currentWord}</strong>`;
+            messageEl.className = "";
+            
+            // Révéler les lettres
+            const slots = document.querySelectorAll(".slot");
+            currentWord.split('').forEach((letter, i) => {
+                slots[i].textContent = letter;
+                slots[i].style.borderColor = "#27ae60";
+            });
+        }
+        
+        function backToMenu() {
+            document.getElementById("game-screen").style.display = "none";
+            document.getElementById("selection-screen").style.display = "block";
+            document.getElementById("message").innerHTML = "";
+        }
+        
+        // Initialisation
+        console.log("Jeu d'Anagrammes chargé !");
+    </script>
+</body>
+</html>

@@ -4,16 +4,27 @@ Seuls quelques jeux sont disponibles sans Internet. Ils sont copiés dans
 `jeux/` et mis en cache sur les tablettes (service worker `sw.js`, déclaré par
 `hors-connexion.js` dans chaque page) :
 
-| Carte du menu              | Dépôt d'origine | Copie locale    |
-|----------------------------|-----------------|-----------------|
-| Les Sosies (Memory)        | `les-sosies`    | `jeux/memory/`  |
-| La Séquence (Simon)        | `la-sequence`   | `jeux/simon/`   |
-| Quiz                       | `quizz`         | `jeux/quiz/`    |
-| L'Intrus                   | `intrus`        | `jeux/intrus/`  |
+| Carte du menu                    | Dépôt d'origine     | Copie locale              |
+|----------------------------------|---------------------|---------------------------|
+| Les Sosies (Memory)              | `les-sosies`        | `jeux/memory/`            |
+| La Séquence (Simon)              | `la-sequence`       | `jeux/simon/`             |
+| Quiz                             | `quizz`             | `jeux/quiz/`              |
+| L'Intrus                         | `intrus`            | `jeux/intrus/`            |
+| Le Mot Juste                     | `Definitions`       | `jeux/definitions/`       |
+| Anagrammes                       | `anagrammes`        | `jeux/anagrammes/`        |
+| Mots mêlés                       | `mots_meles_2`      | `jeux/mots-meles/`        |
+| Suites et Séries (Mini-Rummikub) | `suites-et-series`  | `jeux/suites-et-series/`  |
+| Casse-code                       | `casse_code`        | `jeux/casse-code/`        |
+| Attrape-souris                   | `wackamole`         | `jeux/wackamole/`         |
+| Puzzle(s) (puzzle unique 3x3)    | `puzzle_3x3`        | `jeux/puzzle/`            |
 
-Leur carte porte le badge vert « ✈ Hors ligne » (coin en haut à droite).
+Leur carte porte l'avion vert (coin en haut à droite). Une légende à côté de
+« Choisir un jeu » l'explique : « NB : ✈ = jeux disponibles sans connexion ».
 Toutes les autres cartes pointent vers le jeu en ligne : sans Internet, elles
 sont grisées avec la mention « Nécessite internet ».
+
+Le bouton de Puzzle(s) vers la collection `puzzle2` reste en ligne, ainsi que
+Casse-briques Santé, Objectif quatre, et les liens du pied de page.
 
 ## Modifier un de ces jeux
 1. Modifier le jeu dans son dépôt d'origine, comme d'habitude.

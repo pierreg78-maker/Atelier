@@ -3,7 +3,7 @@
    outils/maj_hors_connexion.py : ne pas les modifier à la main. */
 
 // <genere>
-const VERSION = '9701a3961b';
+const VERSION = 'd525a9c08c';
 const FICHIERS = [
   "favicon.svg",
   "hors-connexion.js",
@@ -12,13 +12,25 @@ const FICHIERS = [
   "icones/icone-512.png",
   "icones/icone-maskable-512.png",
   "./",
+  "jeux/anagrammes/",
+  "jeux/casse-code/",
+  "jeux/definitions/",
   "jeux/intrus/",
   "jeux/memory/",
+  "jeux/mots-meles/",
+  "jeux/mots-meles/listes-mots.json",
+  "jeux/puzzle/carte_totale.jpg",
+  "jeux/puzzle/",
   "jeux/quiz/",
   "jeux/simon/",
+  "jeux/suites-et-series/",
+  "jeux/suites-et-series/jeu.js",
+  "jeux/suites-et-series/style.css",
+  "jeux/wackamole/",
   "manifest.webmanifest",
   "polices/4463a6e3.css",
   "polices/482e5863.css",
+  "polices/5fa477b6.css",
   "polices/f55b3729.css",
   "polices/fichiers/dmmono_v16_aFTR7PB1QTsUX8KYvumzEY2tbZX9.woff2",
   "polices/fichiers/dmmono_v16_aFTR7PB1QTsUX8KYvumzEYOtbQ.woff2",
@@ -26,10 +38,14 @@ const FICHIERS = [
   "polices/fichiers/dmmono_v16_aFTU7PB1QTsUX8KYthqQBA.woff2",
   "polices/fichiers/dmsans_v17_rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2",
   "polices/fichiers/dmsans_v17_rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6h9Q.woff2",
+  "polices/fichiers/fraunces_v38_6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2",
+  "polices/fichiers/fraunces_v38_6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxCFTeO-U.woff2",
   "polices/fichiers/inter_v20_UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
   "polices/fichiers/inter_v20_UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
   "polices/fichiers/lora_v37_0QIvMX1D_JOuMwT7I-NP.woff2",
   "polices/fichiers/lora_v37_0QIvMX1D_JOuMwr7Iw.woff2",
+  "polices/fichiers/outfit_v15_QGYvz_MVcBeNP4NJtEtq.woff2",
+  "polices/fichiers/outfit_v15_QGYvz_MVcBeNP4NJuktqQ4E.woff2",
   "polices/fichiers/playfairdisplay_v40_nuFiD-vYSZviVYUb_rj3ij__anPXDTLYgFE_.woff2",
   "polices/fichiers/playfairdisplay_v40_nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2"
 ];

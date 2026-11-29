@@ -16,6 +16,13 @@ JEUX = {
     "la-sequence": ("simon", ["index.html"]),
     "quizz": ("quiz", ["index.html"]),
     "intrus": ("intrus", ["index.html"]),
+    "Definitions": ("definitions", ["index.html"]),
+    "anagrammes": ("anagrammes", ["index.html"]),
+    "mots_meles_2": ("mots-meles", ["index.html", "listes-mots.json"]),
+    "suites-et-series": ("suites-et-series", ["index.html", "jeu.js", "style.css"]),
+    "casse_code": ("casse-code", ["index.html"]),
+    "wackamole": ("wackamole", ["index.html"]),
+    "puzzle_3x3": ("puzzle", ["index.html", "carte_totale.jpg"]),
 }
 LIENS = {f"{SITE}{depot}/": f"jeux/{dossier}/" for depot, (dossier, _) in JEUX.items()}
 
