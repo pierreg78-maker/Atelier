@@ -92,7 +92,18 @@
             opacity: 0.85;
         }
         .banner-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-        .banner-wheel { width: 72px; height: 72px; filter: drop-shadow(0 0 8px rgba(255, 220, 120, 0.45)); }
+        .banner-emblem { width: 96px; height: auto; filter: drop-shadow(0 0 10px rgba(255, 220, 120, 0.55)); }
+        .banner-emblem .spark {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: qz-sparkle 2.6s ease-in-out infinite;
+        }
+        .banner-emblem .spark-2 { animation-delay: 0.85s; }
+        .banner-emblem .spark-3 { animation-delay: 1.7s; }
+        @keyframes qz-sparkle {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
         .quiz-logo {
             margin: 0;
             font-size: clamp(2.1rem, 7vw, 3.5rem);
@@ -187,10 +198,14 @@
         .custom-alert-message { line-height: 1.5; margin-bottom: 20px; }
         .custom-alert-ok { background: none; border: none; color: #e8b88a; font-size: 1rem; cursor: pointer; padding: 4px 8px; float: right; min-height: 0; box-shadow: none; }
         .custom-alert-ok:hover { color: #f5d4a8; }
+        @media (max-width: 1040px) {
+            /* Leave room for the fixed back button so it no longer covers the banner corner. */
+            .quiz-banner { margin-top: 70px; }
+        }
         @media (max-width: 600px) {
             .quiz-logo { font-size: 2rem; letter-spacing: 0.1em; }
-            .quiz-banner { padding: 22px 16px 18px; margin-bottom: 20px; }
-            .banner-wheel { width: 60px; height: 60px; }
+            .quiz-banner { padding: 22px 16px 18px; margin-top: 70px; margin-bottom: 20px; }
+            .banner-emblem { width: 72px; }
             .theme-card { width: 154px; padding: 22px 12px 14px; }
             .theme-card h3 { font-size: 1.05rem; }
             .options { grid-template-columns: 1fr; }
@@ -201,6 +216,7 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition: none !important; animation: none !important; }
             .theme-card:hover { transform: none; }
+            .banner-emblem .spark { opacity: 0.9; }
         }
     </style>
 <script src="../../hors-connexion.js"></script>
@@ -210,17 +226,173 @@
     <header class="quiz-banner">
         <div class="banner-rays" aria-hidden="true"></div>
         <div class="banner-inner">
-                <svg class="banner-wheel" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-                    <circle cx="50" cy="50" r="48" fill="none" stroke="#E8C547" stroke-width="4"/>
-                    <g transform="translate(50,50)">
-                        <path d="M0,0 L0,-44 A44,44 0 0,1 38.105,-22 Z" fill="#1E5FA8"/>
-                        <path d="M0,0 L38.105,-22 A44,44 0 0,1 38.105,22 Z" fill="#D4397A"/>
-                        <path d="M0,0 L38.105,22 A44,44 0 0,1 0,44 Z" fill="#E8B923"/>
-                        <path d="M0,0 L0,44 A44,44 0 0,1 -38.105,22 Z" fill="#7A4E2A"/>
-                        <path d="M0,0 L-38.105,22 A44,44 0 0,1 -38.105,-22 Z" fill="#2A8A49"/>
-                        <path d="M0,0 L-38.105,-22 A44,44 0 0,1 0,-44 Z" fill="#E06A12"/>
-                    </g>
-                    <circle cx="50" cy="50" r="12" fill="#1A1028" stroke="#FFE08A" stroke-width="3"/>
+                                <svg class="banner-emblem" viewBox="0 0 160 176" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="qz-wood-front" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#C4893C"/>
+                      <stop offset="28%" stop-color="#9A5C24"/>
+                      <stop offset="100%" stop-color="#5A3316"/>
+                    </linearGradient>
+                    <linearGradient id="qz-wood-side" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#4A2A10"/>
+                      <stop offset="100%" stop-color="#6B3E16"/>
+                    </linearGradient>
+                    <linearGradient id="qz-wood-lid" x1="0" y1="1" x2="0.2" y2="0">
+                      <stop offset="0%" stop-color="#8A5420"/>
+                      <stop offset="45%" stop-color="#B87430"/>
+                      <stop offset="100%" stop-color="#7A4518"/>
+                    </linearGradient>
+                    <linearGradient id="qz-gold" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FFF0B0"/>
+                      <stop offset="40%" stop-color="#E8C547"/>
+                      <stop offset="100%" stop-color="#B8891A"/>
+                    </linearGradient>
+                    <linearGradient id="qz-gold-side" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#C9A227"/>
+                      <stop offset="100%" stop-color="#8A6A10"/>
+                    </linearGradient>
+                    <linearGradient id="qz-lining" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#7A5A14"/>
+                      <stop offset="55%" stop-color="#E8C547"/>
+                      <stop offset="100%" stop-color="#FFE08A"/>
+                    </linearGradient>
+                    <radialGradient id="qz-glow" cx="50%" cy="55%" r="50%">
+                      <stop offset="0%" stop-color="#FFF8D0" stop-opacity="0.95"/>
+                      <stop offset="35%" stop-color="#FFD24A" stop-opacity="0.5"/>
+                      <stop offset="100%" stop-color="#FFD24A" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="qz-bloom" cx="50%" cy="80%" r="55%">
+                      <stop offset="0%" stop-color="#FFF6C8" stop-opacity="0.7"/>
+                      <stop offset="55%" stop-color="#FFD24A" stop-opacity="0.2"/>
+                      <stop offset="100%" stop-color="#FFD24A" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="qz-mouth" cx="50%" cy="40%" r="70%">
+                      <stop offset="0%" stop-color="#FFF6C8"/>
+                      <stop offset="45%" stop-color="#F0C43A"/>
+                      <stop offset="100%" stop-color="#8A5A10"/>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- soft ambient glow (no hard rays) -->
+                  <ellipse cx="80" cy="90" rx="74" ry="58" fill="url(#qz-glow)"/>
+                  <ellipse cx="80" cy="70" rx="48" ry="58" fill="url(#qz-bloom)"/>
+
+                  <!-- ===== LID (tipped back) ===== -->
+                  <path d="M40,90 L48,34 Q80,14 118,32 L128,88 Q84,74 40,90 Z"
+                        fill="url(#qz-wood-lid)" stroke="#3A200C" stroke-width="1.4" stroke-linejoin="round"/>
+                  <!-- gold band on the lid -->
+                  <path d="M52,54 Q80,38 114,52" fill="none" stroke="#B8891A" stroke-width="7.5" stroke-linecap="butt"/>
+                  <path d="M52,53 Q80,37 114,51" fill="none" stroke="#FFE08A" stroke-width="2.2" stroke-linecap="butt" opacity="0.85"/>
+                  <path d="M52,54 Q80,38 114,52" fill="none" stroke="#E8C547" stroke-width="5.2" stroke-linecap="butt"/>
+                  <!-- gold underside / lining -->
+                  <path d="M42,90 Q84,74 126,88 L120,62 Q82,48 50,64 Z" fill="url(#qz-lining)"/>
+                  <!-- bright lip of the open lid -->
+                  <path d="M42,90 Q84,74 126,88" fill="none" stroke="#FFF4C8" stroke-width="2.6" stroke-linecap="round"/>
+                  <!-- hinges -->
+                  <rect x="56" y="84" width="10" height="8" rx="1.2" fill="url(#qz-gold)" stroke="#8A6A10" stroke-width="0.6"/>
+                  <rect x="96" y="83" width="10" height="8" rx="1.2" fill="url(#qz-gold)" stroke="#8A6A10" stroke-width="0.6"/>
+
+                  <!-- ===== CHEST BODY ===== -->
+                  <path d="M122,104 L138,90 L138,146 Q138,154 128,154 L122,154 Z" fill="url(#qz-wood-side)"/>
+                  <path d="M122,116 L138,104 L138,111 L122,123 Z" fill="url(#qz-gold-side)"/>
+                  <path d="M122,138 L138,126 L138,133 L122,145 Z" fill="url(#qz-gold-side)"/>
+
+                  <!-- opening / mouth -->
+                  <path d="M30,104 L44,88 H132 L122,104 Z" fill="url(#qz-mouth)"/>
+                  <!-- coins -->
+                  <g stroke="#8A6A10" stroke-width="0.7">
+                    <ellipse cx="68" cy="97" rx="9" ry="3.4" fill="#E8C547"/>
+                    <ellipse cx="82" cy="94.5" rx="8" ry="3.1" fill="#FFE08A"/>
+                    <ellipse cx="95" cy="97.5" rx="7.2" ry="2.9" fill="#E8C547"/>
+                  </g>
+                  <!-- front lip of the opening -->
+                  <path d="M30,104 L122,104 L122,108 L30,108 Z" fill="url(#qz-gold)"/>
+                  <path d="M30,104 L122,104" stroke="#FFF4C8" stroke-width="1.4" opacity="0.8"/>
+
+                  <!-- front face -->
+                  <path d="M30,104 Q30,100 36,100 H116 Q122,100 122,104 V146 Q122,154 114,154 H38 Q30,154 30,146 Z"
+                        fill="url(#qz-wood-front)"/>
+                  <g stroke="#3A200C" stroke-opacity="0.3" stroke-width="1.15">
+                    <path d="M53,104 V154"/>
+                    <path d="M76,104 V154"/>
+                    <path d="M99,104 V154"/>
+                  </g>
+                  <!-- vertical gold bindings -->
+                  <rect x="30" y="100" width="8" height="54" rx="1.6" fill="url(#qz-gold)"/>
+                  <rect x="114" y="100" width="8" height="54" rx="1.6" fill="url(#qz-gold)"/>
+                  <rect x="31.5" y="101" width="2.2" height="18" rx="0.6" fill="#FFF4C8" opacity="0.55"/>
+                  <rect x="115.5" y="101" width="2.2" height="18" rx="0.6" fill="#FFF4C8" opacity="0.55"/>
+                  <!-- horizontal gold bands (a little slimmer so the wood still reads) -->
+                  <rect x="30" y="115" width="92" height="7.5" fill="url(#qz-gold)"/>
+                  <rect x="30" y="137" width="92" height="7.5" fill="url(#qz-gold)"/>
+                  <rect x="38" y="115" width="76" height="2.2" fill="#FFF4C8" opacity="0.65"/>
+                  <rect x="38" y="137" width="76" height="2.2" fill="#FFF4C8" opacity="0.65"/>
+
+                  <!-- lock -->
+                  <path d="M74,118 V111.5 Q74,105.5 80,105.5 Q86,105.5 86,111.5 V118" fill="none" stroke="#C9A227" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M74,118 V111.5 Q74,105.5 80,105.5 Q86,105.5 86,111.5 V118" fill="none" stroke="#FFF0B0" stroke-width="1.2" stroke-linecap="round"/>
+                  <rect x="67" y="117" width="26" height="22" rx="3.2" fill="url(#qz-gold)" stroke="#8A6A10" stroke-width="0.9"/>
+                  <rect x="69" y="118.4" width="22" height="2" rx="0.8" fill="#FFF4C8" opacity="0.7"/>
+                  <circle cx="80" cy="127" r="3" fill="#4A2A10"/>
+                  <path d="M80,128 L80,134.5" stroke="#4A2A10" stroke-width="3.2" stroke-linecap="round"/>
+
+                  <!-- bottom gold trim -->
+                  <path d="M30,150 H122 V146 Q122,154 114,154 H38 Q30,154 30,146 Z" fill="url(#qz-gold)"/>
+
+                  <!-- ===== SYMBOLS ===== -->
+                  <!-- leaf -->
+                  <g transform="translate(10,52)">
+                    <path d="M13,1 C24,8 26,23 13,32 C0,23 2,8 13,1 Z" fill="#2A8A49" stroke="#163E22" stroke-width="1"/>
+                    <path d="M13,5 L13,28" fill="none" stroke="#E8F6EA" stroke-width="1.25" stroke-linecap="round"/>
+                    <path d="M13,11 Q20,13 21,17" fill="none" stroke="#E8F6EA" stroke-width="1" stroke-linecap="round"/>
+                    <path d="M13,17 Q6,19 5,22" fill="none" stroke="#E8F6EA" stroke-width="1" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- open book -->
+                  <g transform="translate(28,16)">
+                    <path d="M16,4 L13.5,27 L1,23.5 L1,5.5 Q8,0.5 16,4 Z" fill="#F3E0B0" stroke="#5A3E10" stroke-width="1" stroke-linejoin="round"/>
+                    <path d="M16,4 L18.5,27 L31,23.5 L31,5.5 Q24,0.5 16,4 Z" fill="#FFF8E4" stroke="#5A3E10" stroke-width="1" stroke-linejoin="round"/>
+                    <path d="M16,4 L16,27" stroke="#8A6A10" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M6,10 L13,11.2 M6,14.5 L13,15.7 M6,19 L13,20.2" stroke="#C9A227" stroke-width="0.85" opacity="0.8" stroke-linecap="round"/>
+                    <path d="M19,11.2 L26,10 M19,15.7 L26,14.5 M19,20.2 L26,19" stroke="#C9A227" stroke-width="0.85" opacity="0.8" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- globe -->
+                  <g transform="translate(96,12)">
+                    <circle cx="15" cy="15" r="15" fill="#1E5FA8"/>
+                    <ellipse cx="15" cy="15" rx="6.2" ry="15" fill="none" stroke="#E7F1FB" stroke-width="1.3"/>
+                    <path d="M1.2,15 H28.8 M3.4,7.2 H26.6 M3.4,22.8 H26.6" fill="none" stroke="#E7F1FB" stroke-width="1.2" stroke-linecap="round"/>
+                    <circle cx="15" cy="15" r="15" fill="none" stroke="#0E3A6A" stroke-width="1.2"/>
+                  </g>
+
+                  <!-- music note -->
+                  <g transform="translate(128,40)">
+                    <ellipse cx="8" cy="25" rx="8" ry="5.6" fill="#D4397A" stroke="#7A1848" stroke-width="0.8" transform="rotate(-18 8 25)"/>
+                    <path d="M14.8,23 V3.8 C14.8,3.8 23,6.2 24.6,11.5" fill="none" stroke="#7A1848" stroke-width="4.2" stroke-linecap="round"/>
+                    <path d="M14.8,23 V3.8 C14.8,3.8 23,6.2 24.6,11.5" fill="none" stroke="#D4397A" stroke-width="3.1" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- trophy -->
+                  <g transform="translate(120,72)">
+                    <path d="M4,1.5 H17 L15.6,9.5 C15.6,14.2 5.4,14.2 5.4,9.5 Z" fill="#E8C547" stroke="#6A5010" stroke-width="0.8" stroke-linejoin="round"/>
+                    <path d="M4,2.8 C-1,2.8 -1,10 5.4,10" fill="none" stroke="#6A5010" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M4,2.8 C-1,2.8 -1,10 5.4,10" fill="none" stroke="#E8C547" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M17,2.8 C22,2.8 22,10 15.6,10" fill="none" stroke="#6A5010" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M17,2.8 C22,2.8 22,10 15.6,10" fill="none" stroke="#E8C547" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="8.8" y="14" width="3.4" height="4" rx="0.4" fill="#E8C547" stroke="#6A5010" stroke-width="0.6"/>
+                    <path d="M5.2,19.2 H15.8 L14.2,22.2 H6.8 Z" fill="#E8C547" stroke="#6A5010" stroke-width="0.7" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- sparkles -->
+                  <g class="spark" fill="#FFF8D0">
+                    <path transform="translate(22,26)" d="M0,-7 L1.3,-1.3 L7,0 L1.3,1.3 L0,7 L-1.3,1.3 L-7,0 L-1.3,-1.3 Z"/>
+                  </g>
+                  <g class="spark spark-2" fill="#FFF8D0">
+                    <path transform="translate(86,10)" d="M0,-5 L1,-1 L5,0 L1,1 L0,5 L-1,1 L-5,0 L-1,-1 Z"/>
+                  </g>
+                  <g class="spark spark-3" fill="#FFF8D0">
+                    <path transform="translate(150,34)" d="M0,-4.5 L0.9,-0.9 L4.5,0 L0.9,0.9 L0,4.5 L-0.9,0.9 L-4.5,0 L-0.9,-0.9 Z"/>
+                  </g>
                 </svg>
             <h1 class="quiz-logo" aria-label="Le Quiz">Le Quiz</h1>
             <p class="subtitle">Testez vos connaissances : Histoire, animaux, records… et bien plus !</p>
