@@ -6,7 +6,7 @@
     <title>Anagrammes</title>
     <style>
 
-        /* —— Menu uniquement (l'écran de jeu garde ses styles inchangés) —— */
+        /* Palette partagée menu + jeu */
         :root {
             --menu-bg: #F6EFE4;
             --menu-ink: #2A2118;
@@ -15,7 +15,15 @@
             --menu-teal: #2A7A6C;
             --menu-gold: #B8860B;
             --menu-card: #FFFBF6;
+            --niveau-5: #C0453D;
+            --niveau-6: #C59214;
+            --niveau-7: #2A7A6C;
+            --niveau: var(--niveau-5);
+            --ok: #1E7A4A;
         }
+        body.niveau-5 { --niveau: #C0453D; }
+        body.niveau-6 { --niveau: #C59214; }
+        body.niveau-7 { --niveau: #2A7A6C; }
 
         * { box-sizing: border-box; }
 
@@ -26,8 +34,12 @@
 
         body {
             font-family: Arial, "Segoe UI", "Liberation Sans", sans-serif;
-            background-color: #f0f4f8; /* fond de l'écran de jeu, inchangé */
-            color: #333;
+            background:
+                radial-gradient(900px 420px at 15% 0%, rgba(192, 69, 61, 0.13), transparent 58%),
+                radial-gradient(800px 380px at 100% 15%, rgba(42, 122, 108, 0.12), transparent 55%),
+                radial-gradient(700px 360px at 50% 100%, rgba(184, 134, 11, 0.12), transparent 55%),
+                var(--menu-bg);
+            color: var(--menu-ink);
             margin: 0;
             padding: 20px;
             display: flex;
@@ -35,14 +47,7 @@
             align-items: center;
         }
 
-        /* Fond chaleureux seulement tant que le menu est visible */
         body.menu-visible {
-            background:
-                radial-gradient(900px 420px at 15% 0%, rgba(192, 69, 61, 0.13), transparent 58%),
-                radial-gradient(800px 380px at 100% 15%, rgba(42, 122, 108, 0.12), transparent 55%),
-                radial-gradient(700px 360px at 50% 100%, rgba(184, 134, 11, 0.12), transparent 55%),
-                var(--menu-bg);
-            color: var(--menu-ink);
             padding: 0;
         }
 
@@ -224,114 +229,183 @@
         }
 
 
-        button {
-            padding: 12px 24px;
-            margin: 10px;
-            font-size: 18px;
-            border: none;
-            border-radius: 8px;
-            background-color: #4a90e2;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        button:hover {
-            background-color: #357abd;
-            transform: scale(1.05);
-        }
-
         .game-area {
             display: none;
+            padding-top: 4.25rem;
+            padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
         }
-        
+
+        .level-info {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--niveau);
+            margin: 0 0 0.4rem;
+        }
+
         .scrambled {
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 15px;
-            margin: 30px 0;
-            min-height: 120px;
+            gap: 12px;
+            margin: 1.4rem 0;
+            min-height: 4.5rem;
         }
-        
+
         .letter-btn {
             width: 70px;
             height: 70px;
             border-radius: 50%;
-            background-color: #ff6b6b;
-            color: white;
+            background-color: var(--niveau);
+            color: #fff;
             font-size: 28px;
-            font-weight: bold;
+            font-weight: 800;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            transition: all 0.2s;
-            border: 3px solid #fff;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2), 0 6px 14px rgba(0, 0, 0, 0.12);
+            transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+            border: 4px solid var(--niveau);
+            outline: 2px solid rgba(255, 255, 255, 0.35);
+            outline-offset: -6px;
         }
-        
+
         .letter-btn:hover {
-            transform: scale(1.1);
+            transform: scale(1.08);
+            filter: brightness(1.06);
         }
-        
+
         .letter-btn.used {
-            opacity: 0.3;
+            opacity: 0.35;
             pointer-events: none;
+            filter: grayscale(0.15);
         }
-        
+
         .slots {
             display: flex;
             justify-content: center;
-            gap: 12px;
-            margin: 40px 0;
-            min-height: 90px;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 1.5rem 0;
+            min-height: 4.5rem;
         }
-        
+
         .slot {
             width: 70px;
             height: 70px;
-            border: 3px dashed #aaa;
+            border: 4px dashed var(--niveau);
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 32px;
-            font-weight: bold;
-            background-color: white;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            font-weight: 800;
+            color: var(--niveau);
+            background-color: var(--menu-card);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
         }
-        
+
+        .slot.filled {
+            border-style: solid;
+            background-color: #fff;
+        }
+
+        .slot.ok {
+            border-style: solid;
+            border-color: var(--ok);
+            background-color: #E7F6EC;
+            color: var(--ok);
+        }
+
+        .slot.revealed {
+            border-style: solid;
+            border-color: #C59214;
+            background-color: #FBF3DC;
+            color: #6B4E08;
+        }
+
         .controls {
-            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.7rem;
+            margin: 1.1rem auto;
+            max-width: 42rem;
         }
-        
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.85rem 1.2rem;
+            margin: 0;
+            min-height: 3.25rem;
+            font-family: inherit;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 0.85rem;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16), 0 6px 14px rgba(0, 0, 0, 0.1);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .btn:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16); }
+
+        .btn-verifier { background: #2A7A6C; }
+        .btn-effacer { background: #7A5EA8; }
+        .btn-solution { background: #C59214; }
+        .btn-nouveau { background: #C0453D; }
+        .btn-menu { background: #5C4E42; margin-top: 0.35rem; }
+
+        .btn-icon { font-style: normal; font-weight: 400; line-height: 1; }
+
         .message {
-            font-size: 24px;
-            margin: 20px 0;
-            min-height: 40px;
-            font-weight: bold;
+            font-size: 1.35rem;
+            margin: 1rem 0;
+            min-height: 2.2rem;
+            font-weight: 800;
+            color: var(--menu-ink);
         }
-        
-        .success {
-            color: #27ae60;
+
+        .message.success {
+            color: var(--ok);
             animation: pop 0.5s;
         }
-        
+
+        .message.error {
+            color: #C0453D;
+        }
+
+        .message.revealed {
+            color: #6B4E08;
+        }
+
         @keyframes pop {
             0% { transform: scale(0.5); }
             50% { transform: scale(1.2); }
             100% { transform: scale(1); }
         }
-        
+
         .word-list {
             margin-top: 30px;
             padding: 15px;
-            background-color: white;
+            background-color: var(--menu-card);
             border-radius: 10px;
             max-height: 200px;
             overflow-y: auto;
             text-align: left;
+        }
+
+        @media (max-width: 560px) {
+            body:not(.menu-visible) { padding: 12px; }
+            .letter-btn, .slot { width: 56px; height: 56px; font-size: 1.4rem; }
+            .scrambled, .slots { gap: 8px; margin: 1rem 0; }
+            .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+            .btn { width: 100%; font-size: 1.05rem; padding: 0.75rem 0.6rem; }
+            .btn-menu { width: auto; min-width: 14rem; justify-self: center; grid-column: 1 / -1; }
         }
     </style>
 <script src="../../hors-connexion.js"></script>
@@ -382,22 +456,22 @@
         </div>
 
         <div class="game-area" id="game-screen">
-            <div id="level-info" style="font-size: 20px; margin-bottom: 10px;"></div>
-            
+            <div id="level-info" class="level-info"></div>
+
             <div class="scrambled" id="scrambled-area"></div>
-            
+
             <div class="slots" id="slots-area"></div>
-            
+
             <div class="controls">
-                <button onclick="checkWord()">Vérifier</button>
-                <button onclick="resetWord()">Effacer</button>
-                <button onclick="giveUp()">Solution</button>
-                <button onclick="newWord()">Nouveau mot</button>
+                <button type="button" class="btn btn-verifier" onclick="checkWord()"><span class="btn-icon" aria-hidden="true">✔️</span> Vérifier</button>
+                <button type="button" class="btn btn-effacer" onclick="resetWord()"><span class="btn-icon" aria-hidden="true">↩️</span> Effacer</button>
+                <button type="button" class="btn btn-solution" onclick="giveUp()"><span class="btn-icon" aria-hidden="true">💡</span> Solution</button>
+                <button type="button" class="btn btn-nouveau" onclick="newWord()"><span class="btn-icon" aria-hidden="true">⏭️</span> Nouveau mot</button>
             </div>
-            
+
             <div class="message" id="message"></div>
-            
-            <button onclick="backToMenu()" style="background-color: #e74c3c;">Retour au menu</button>
+
+            <button type="button" class="btn btn-menu" onclick="backToMenu()"><span class="btn-icon" aria-hidden="true">🏠</span> Retour au menu</button>
         </div>
     </div>
 
@@ -441,11 +515,12 @@
             if (length === 5) currentWords = words5;
             else if (length === 6) currentWords = words6;
             else currentWords = words7;
-            
+
             document.getElementById("selection-screen").style.display = "none";
             document.getElementById("game-screen").style.display = "block";
-            document.body.classList.remove("menu-visible");
-            
+            document.body.classList.remove("menu-visible", "niveau-5", "niveau-6", "niveau-7");
+            document.body.classList.add(length >= 7 ? "niveau-7" : "niveau-" + length);
+
             newWord();
         }
         
@@ -484,6 +559,7 @@
             
             document.getElementById("level-info").textContent = `Mots de ${currentLength} lettres`;
             document.getElementById("message").innerHTML = "";
+            document.getElementById("message").className = "message";
         }
         
         function selectLetter(index, btnElement) {
@@ -502,14 +578,14 @@
         function updateSlots() {
             const slots = document.querySelectorAll(".slot");
             slots.forEach((slot, i) => {
+                slot.classList.remove("filled", "ok", "revealed");
+                slot.style.borderStyle = "";
+                slot.style.borderColor = "";
                 if (i < selectedLetters.length) {
                     slot.textContent = selectedLetters[i];
-                    slot.style.borderStyle = "solid";
-                    slot.style.borderColor = "#4a90e2";
+                    slot.classList.add("filled");
                 } else {
                     slot.textContent = "";
-                    slot.style.borderStyle = "dashed";
-                    slot.style.borderColor = "#aaa";
                 }
             });
         }
@@ -517,22 +593,23 @@
         function checkWord() {
             const guess = selectedLetters.join("");
             const messageEl = document.getElementById("message");
-            
+
             if (guess.length !== currentWord.length) {
                 messageEl.textContent = "Complétez le mot !";
-                messageEl.className = "";
+                messageEl.className = "message error";
                 return;
             }
-            
+
             if (guess === currentWord) {
                 messageEl.innerHTML = `🎉 Bravo ! Le mot était <strong>${currentWord}</strong>`;
-                messageEl.className = "success";
-                
-                // Désactiver les boutons de lettres
+                messageEl.className = "message success";
                 document.querySelectorAll(".letter-btn").forEach(btn => btn.classList.add("used"));
+                document.querySelectorAll(".slot").forEach(slot => {
+                    slot.classList.add("ok");
+                });
             } else {
                 messageEl.textContent = "Ce n'est pas le bon mot. Essayez encore !";
-                messageEl.className = "";
+                messageEl.className = "message error";
             }
         }
         
@@ -549,21 +626,23 @@
         function giveUp() {
             const messageEl = document.getElementById("message");
             messageEl.innerHTML = `La solution était <strong>${currentWord}</strong>`;
-            messageEl.className = "";
-            
-            // Révéler les lettres
+            messageEl.className = "message revealed";
+
             const slots = document.querySelectorAll(".slot");
             currentWord.split('').forEach((letter, i) => {
                 slots[i].textContent = letter;
-                slots[i].style.borderColor = "#27ae60";
+                slots[i].classList.remove("filled", "ok");
+                slots[i].classList.add("revealed");
             });
         }
         
         function backToMenu() {
             document.getElementById("game-screen").style.display = "none";
             document.getElementById("selection-screen").style.display = "flex";
+            document.body.classList.remove("niveau-5", "niveau-6", "niveau-7");
             document.body.classList.add("menu-visible");
             document.getElementById("message").innerHTML = "";
+            document.getElementById("message").className = "message";
         }
         
         // Initialisation
