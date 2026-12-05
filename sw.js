@@ -3,7 +3,7 @@
    outils/maj_hors_connexion.py : ne pas les modifier à la main. */
 
 // <genere>
-const VERSION = '0b0f0f1a4d';
+const VERSION = '258de3fda0';
 const FICHIERS = [
   "favicon.svg",
   "hors-connexion.js",
