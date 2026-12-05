@@ -16,7 +16,7 @@ JEUX = {
     "la-sequence": ("simon", ["index.html"]),
     "quizz": ("quiz", ["index.html"]),
     "intrus": ("intrus", ["index.html"]),
-    "Definitions": ("definitions", ["index.html"]),
+    "Definitions": ("definitions", ["index.html", "fonts"]),
     "anagrammes": ("anagrammes", ["index.html"]),
     "mots_meles_2": ("mots-meles", ["index.html", "listes-mots.json"]),
     "suites-et-series": ("suites-et-series", ["index.html", "jeu.js", "style.css"]),
