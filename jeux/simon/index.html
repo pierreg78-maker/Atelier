@@ -4,22 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>La Séquence</title>
-<link href="../../polices/482e5863.css" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #2A2A35;
+    --bg: #12121A;
     --surface: #16161C;
-    --surface-2: #1F1F28;
+    --surface-2: #1A1A24;
     --border: #E8B923;
     --gold: #FFD873;
+    --neon: #7AF0FF;
+    --neon-deep: #00C8FF;
     --text: #E8E8F0;
-    --muted: #77778A;
+    --muted: #8A8A9C;
     --danger: #ff7397;
     --shadow: rgba(0, 0, 0, 0.34);
     --max-w: 460px;
     --radius: 16px;
+    --font: Arial, "Segoe UI", "Liberation Sans", "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono", Menlo, Consolas, monospace;
   }
 
   html {
@@ -38,9 +41,11 @@
     max-height: 100dvh;
     max-height: 100svh;
     max-height: var(--app-h, 100svh);
-    background: radial-gradient(circle at top, #343443 0%, var(--bg) 45%, #23232d 100%);
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(0, 160, 255, 0.16), transparent 58%),
+      radial-gradient(circle at top, #1c1c28 0%, var(--bg) 48%, #0c0c12 100%);
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -51,7 +56,7 @@
     overscroll-behavior: none;
   }
 
-  /* Appli installée : laisser le bouton Commencer au-dessus de la barre système. */
+  /* Appli installée : garder le bas de page au-dessus de la barre système. */
   html.installe body {
     padding-bottom: max(48px, calc(env(safe-area-inset-bottom, 0px) + 16px));
   }
@@ -63,14 +68,14 @@
 
   header,
   .dashboard,
-  .mode-selector,
-  .controls {
+  .start-block,
+  .records-bar {
     flex-shrink: 0;
   }
 
   .card {
     background: var(--surface-2);
-    border: 1px solid rgba(255, 255, 255, .06);
+    border: 1px solid rgba(122, 240, 255, .1);
     border-radius: var(--radius);
     box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
   }
@@ -82,38 +87,73 @@
   }
 
   .banner {
-    background: var(--surface-2);
     width: 100%;
-    padding: 14px 72px 13px;
-    border-radius: var(--radius);
-    box-shadow: 0 5px 16px var(--shadow);
+    padding: 12px 74px 8px;
+    background: transparent;
   }
 
-  .banner h1 {
-    font-family: 'DM Mono', monospace;
-    font-size: clamp(31px, 8vw, 42px);
-    font-weight: 500;
+  .titre-neon {
+    margin: 0;
+    font-family: var(--font);
+    font-size: clamp(20px, 6vw, 36px);
+    font-weight: 800;
     letter-spacing: 0.1em;
+    line-height: 1.15;
     text-transform: uppercase;
-    color: var(--text);
-    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    color: #f5feff;
+    -webkit-text-stroke: 0.7px #b9f6ff;
+    paint-order: stroke fill;
+    text-shadow:
+      0 0 3px #fff,
+      0 0 8px #7af0ff,
+      0 0 16px #00d4ff,
+      0 0 28px rgba(0, 170, 255, 0.75),
+      0 0 48px rgba(0, 120, 255, 0.4);
+    animation: neon-pulse 2.8s ease-in-out infinite;
   }
 
-  .back-link {
+  .titre-neon .espace { display: inline-block; width: 0.35em; }
+
+  .titre-souligne {
+    display: block;
+    width: 72%;
+    max-width: 260px;
+    height: 3px;
+    margin: 7px auto 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #7af0ff, #fff, #7af0ff, transparent);
+    box-shadow:
+      0 0 6px #7af0ff,
+      0 0 14px rgba(0, 200, 255, 0.7);
+    animation: neon-pulse 2.8s ease-in-out infinite;
+  }
+
+  @keyframes neon-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.18); }
+  }
+
+  .back-link,
+  .sound-btn {
     position: absolute;
-    top: 5px;
-    left: 5px;
+    top: 4px;
     z-index: 10;
     display: inline-flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     width: 58px;
     height: 58px;
+    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .back-link {
+    left: 0;
+    flex-direction: column;
     background: #4A7CCC;
     color: white;
     text-decoration: none;
-    border-radius: 50%;
     font-size: 10px;
     font-weight: 700;
     line-height: 1.05;
@@ -125,99 +165,178 @@
   .back-link:hover { filter: brightness(1.08); }
   .back-link:active { transform: scale(.95); }
 
-  /* Dashboard compact : records à gauche, score à droite. */
+  .sound-btn {
+    right: 0;
+    border: 2px solid rgba(255,255,255,.18);
+    background: #1c1c28;
+    color: #9aa0b5;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    transition: transform .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+
+  .sound-btn svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+  }
+
+  .sound-btn .icon-on { display: none; }
+  .sound-btn .icon-off { display: block; }
+
+  .sound-btn[aria-pressed="true"] {
+    color: #0b1220;
+    background: #7af0ff;
+    border-color: #cffffa;
+    box-shadow:
+      0 0 10px rgba(122, 240, 255, 0.7),
+      0 0 22px rgba(0, 200, 255, 0.45),
+      0 4px 12px rgba(0,0,0,0.35);
+  }
+
+  .sound-btn[aria-pressed="true"] .icon-on { display: block; }
+  .sound-btn[aria-pressed="true"] .icon-off { display: none; }
+
+  .sound-btn:hover { filter: brightness(1.08); }
+  .sound-btn:active { transform: scale(.95); }
+
+  /* Barre du haut : sélecteur de touches à gauche, score à droite. */
   .dashboard {
     width: min(var(--max-w), 100%);
-    padding: 12px 18px;
+    padding: 8px 10px 8px 8px;
   }
 
   .dash-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     width: 100%;
   }
 
-  .dash-block {
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    flex: 1 1 auto;
     min-width: 0;
   }
 
   .dash-block--right {
     text-align: right;
     flex-shrink: 0;
+    padding: 0 6px 0 4px;
   }
 
   .dash-label {
     color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .08em;
+    display: block;
   }
 
   .dash-value {
-    font-family: 'DM Mono', monospace;
-    font-size: clamp(28px, 8vw, 36px);
-    line-height: 1.15;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.1;
+    font-weight: 700;
+    color: #f5feff;
+    text-shadow: 0 0 10px rgba(122, 240, 255, 0.45);
   }
 
-  .records {
-    color: var(--muted);
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    letter-spacing: .04em;
-    white-space: nowrap;
-    overflow-x: auto;
-    text-align: left;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .records-label {
-    margin-right: 6px;
-  }
-
-  /* Le mode reste dans le DOM pour ne pas perturber le JavaScript, mais n'est plus affiché. */
   #mode-readout {
     display: none;
   }
 
-  .mode-selector {
-    width: min(var(--max-w), 100%);
-    padding: 8px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
+  .mode-btn {
+    border: 1px solid rgba(255,255,255,.1);
+    background: #222230;
+    color: #c5c5d4;
+    border-radius: 12px;
+    padding: 6px 4px 7px;
+    font-family: var(--font);
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-height: 48px;
+    transition: transform .12s ease, background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
-  .mode-btn {
-    border: 1px solid rgba(255,255,255,.09);
-    background: #252530;
-    color: #bdbdcc;
-    border-radius: 10px;
-    padding: 9px 6px;
-    font-family: 'Inter', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-    transition: transform .12s ease, background .15s ease, color .15s ease, border-color .15s ease;
-  }
+  .mode-btn .mode-num { font-size: 1.15rem; line-height: 1; }
+  .mode-btn .mode-txt { font-size: 0.62rem; font-weight: 700; letter-spacing: .02em; opacity: .9; text-transform: uppercase; }
 
   .mode-btn:hover:not(:disabled) { background: #30303d; }
   .mode-btn:active:not(:disabled) { transform: scale(.97); }
 
   .mode-btn.active {
-    background: var(--text);
-    color: var(--bg);
-    border-color: var(--text);
+    background: #f5feff;
+    color: #12121a;
+    border-color: #7af0ff;
+    box-shadow: 0 0 12px rgba(122, 240, 255, 0.35);
   }
 
   .mode-btn:disabled {
     cursor: default;
     opacity: .55;
   }
+
+  .start-block {
+    width: min(var(--max-w), 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #status {
+    min-height: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .04em;
+    transition: color .2s ease;
+  }
+
+  #status.fail { color: var(--danger); }
+
+  .btn-primary {
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffffff 0%, #e4e8f4 100%);
+    color: var(--bg);
+    padding: 12px 34px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(0,0,0,.28);
+    transition: opacity .15s ease, transform .1s ease, box-shadow .15s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .btn-commencer {
+    width: 100%;
+    max-width: 100%;
+    min-height: 52px;
+    padding: 14px 28px;
+    font-size: 1.2rem;
+    box-shadow:
+      0 0 16px rgba(122, 240, 255, 0.28),
+      0 6px 16px rgba(0,0,0,.35);
+  }
+
+  .btn-primary:hover { opacity: .92; }
+  .btn-primary:active { transform: scale(.97); }
 
   .grid {
     flex: 1 1 auto;
@@ -241,10 +360,12 @@
     overflow: hidden;
     border: 3px solid var(--border);
     border-radius: 15px;
-    background: #111116;
+    background: #0c0c12;
     cursor: pointer;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), 0 5px 13px rgba(0,0,0,.24);
-    transition: transform .08s ease, border-color .12s ease;
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.04),
+      0 5px 13px rgba(0,0,0,.28);
+    transition: transform .08s ease, border-color .12s ease, box-shadow .12s ease;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
@@ -254,9 +375,9 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    opacity: .09;
+    opacity: .14;
     background: var(--tile-color);
-    transition: opacity .12s ease, filter .12s ease;
+    transition: opacity .12s ease, filter .12s ease, box-shadow .12s ease;
   }
 
   .tile::after {
@@ -264,64 +385,52 @@
     position: absolute;
     top: 10px;
     left: 10px;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--tile-color);
     box-shadow: 0 0 11px var(--tile-color);
-    opacity: .68;
+    opacity: .8;
   }
 
   .tile.lit {
     transform: scale(.965);
     border-color: #fff4b8;
+    box-shadow:
+      0 0 16px var(--tile-glow),
+      0 0 36px var(--tile-glow),
+      inset 0 0 20px rgba(255,255,255,.18);
   }
 
   .tile.lit::before {
     opacity: 1;
-    filter: brightness(1.16) saturate(1.12);
-    box-shadow: inset 0 0 18px rgba(255,255,255,.18), 0 0 30px var(--tile-glow);
+    filter: brightness(1.2) saturate(1.15);
+    box-shadow: inset 0 0 18px rgba(255,255,255,.2);
   }
 
   .tile:active:not(:disabled) { transform: scale(.95); }
   .tile:disabled { cursor: default; }
 
-  .controls {
+  .records-bar {
     width: min(var(--max-w), 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 9px;
-  }
-
-  #status {
-    min-height: 18px;
     text-align: center;
     color: var(--muted);
-    font-size: 13px;
+    font-family: var(--font-mono);
+    font-size: 12px;
     letter-spacing: .04em;
-    transition: color .2s ease;
+    padding: 4px 8px 2px;
+    white-space: nowrap;
+    overflow-x: auto;
   }
 
-  #status.fail { color: var(--danger); }
-
-  .btn-primary {
-    border: 0;
-    border-radius: 999px;
-    background: var(--text);
-    color: var(--bg);
-    padding: 12px 34px;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
+  .records-bar .records-label {
+    margin-right: 6px;
+    font-family: var(--font);
     font-weight: 700;
-    letter-spacing: .02em;
-    cursor: pointer;
-    box-shadow: 0 5px 14px rgba(0,0,0,.28);
-    transition: opacity .15s ease, transform .1s ease;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 10px;
   }
-
-  .btn-primary:hover { opacity: .9; }
-  .btn-primary:active { transform: scale(.97); }
 
   .end-screen {
     position: fixed;
@@ -347,11 +456,11 @@
   .end-card {
     width: min(340px, 100%);
     background: var(--surface-2);
-    border: 1px solid rgba(255,255,255,.08);
+    border: 1px solid rgba(122, 240, 255, .18);
     border-radius: 20px;
     padding: 30px 26px 26px;
     text-align: center;
-    box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 30px rgba(0, 180, 255, .12);
     transform: scale(.92) translateY(10px);
     transition: transform .25s ease;
   }
@@ -376,9 +485,9 @@
   }
 
   .end-score {
-    font-family: 'DM Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 32px;
-    font-weight: 500;
+    font-weight: 700;
     margin-bottom: 6px;
   }
 
@@ -398,29 +507,34 @@
 
   @media (max-width: 430px) {
     body { gap: 8px; padding-inline: 10px; }
-    .banner { padding-block: 10px; }
-    .back-link { width: 54px; height: 54px; font-size: 9.5px; }
-    .dashboard { padding: 10px 14px; }
+    .banner { padding: 10px 62px 6px; }
+    .titre-neon { letter-spacing: 0.09em; }
+    .back-link, .sound-btn { width: 54px; height: 54px; }
+    .back-link { font-size: 9.5px; }
+    .sound-btn svg { width: 26px; height: 26px; }
+    .dashboard { padding: 7px 8px; }
+    .dash-value { font-size: 26px; }
     .grid { gap: 7px; }
     .tile { border-width: 3px; border-radius: 13px; }
     .tile::after { top: 8px; left: 8px; width: 5px; height: 5px; }
-    .mode-selector { padding: 7px; gap: 6px; }
-    .mode-btn { padding: 8px 4px; font-size: 12px; }
+    .mode-btn { min-height: 46px; padding: 5px 2px 6px; }
+    .btn-commencer { min-height: 48px; font-size: 1.1rem; padding: 12px 20px; }
   }
 
   @media (max-height: 690px) and (orientation: portrait) {
     body { gap: 6px; padding-top: max(6px, env(safe-area-inset-top, 0px)); }
-    .banner { padding-block: 8px; }
-    .banner h1 { font-size: 28px; }
-    .back-link { width: 48px; height: 48px; font-size: 8.5px; }
-    .dashboard { padding: 8px 14px; }
-    .dash-value { font-size: 27px; }
-    .records { font-size: 10px; }
-    .mode-selector { padding: 6px; }
-    .mode-btn { padding-block: 7px; }
+    .banner { padding-block: 8px 4px; }
+    .titre-neon { font-size: 26px; }
+    .titre-souligne { margin-top: 5px; }
+    .back-link, .sound-btn { width: 48px; height: 48px; }
+    .back-link { font-size: 8.5px; }
+    .dashboard { padding: 6px 8px; }
+    .dash-value { font-size: 24px; }
+    .mode-btn { min-height: 42px; padding-block: 4px; }
     .grid { gap: 6px; }
-    .controls { gap: 6px; }
-    .btn-primary { padding: 10px 30px; }
+    .start-block { gap: 4px; }
+    .btn-commencer { padding: 10px 24px; min-height: 44px; font-size: 1.05rem; }
+    .records-bar { font-size: 11px; }
     .end-card { padding: 22px 22px 20px; }
     .end-medal { font-size: 36px; min-height: 40px; }
     .end-score { font-size: 26px; }
@@ -429,20 +543,24 @@
 
   @media (max-height: 540px) {
     body { gap: 5px; }
-    .banner { padding-block: 6px; }
-    .banner h1 { font-size: 24px; }
-    .dashboard { padding: 6px 12px; }
-    .dash-value { font-size: 22px; }
-    .mode-btn { padding-block: 5px; font-size: 12px; }
+    .banner { padding-block: 4px 2px; }
+    .titre-neon { font-size: 22px; }
+    .titre-souligne { height: 2px; }
+    .dashboard { padding: 5px 8px; }
+    .dash-value { font-size: 20px; }
+    .mode-btn { min-height: 38px; padding-block: 3px; }
+    .mode-btn .mode-txt { font-size: 0.55rem; }
     .grid { gap: 5px; }
-    .btn-primary { padding: 8px 24px; }
+    .btn-commencer { padding: 8px 20px; min-height: 40px; font-size: 1rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; }
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 </style>
-<script src="../../hors-connexion.js"></script>
 <script>
 (function () {
   function ajusterHauteur() {
@@ -463,41 +581,64 @@
   }
 })();
 </script>
+<script src="../../hors-connexion.js"></script>
 </head>
 <body>
 
 <header>
-  <div class="banner"><h1>La Séquence</h1></div>
+  <div class="banner">
+    <h1 class="titre-neon" aria-label="La Séquence">LA&nbsp;SÉQUENCE</h1>
+    <span class="titre-souligne" aria-hidden="true"></span>
+  </div>
   <a class="back-link" href="../../">Retour<br>à<br>l'accueil</a>
+  <button id="btn-son" class="sound-btn" type="button" aria-pressed="false" aria-label="Activer le son" title="Son">
+    <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M5 9v6h3.6L14 20.4V3.6L8.6 9H5z"/>
+      <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M16.2 9.2L20.8 14.8M20.8 9.2L16.2 14.8"/>
+    </svg>
+    <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M4 9v6h3.6L13 20.4V3.6L7.6 9H4z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M16 8.6a4.4 4.4 0 0 1 0 6.8"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M18.4 6.4a7.2 7.2 0 0 1 0 11.2"/>
+    </svg>
+  </button>
 </header>
 
-<section class="dashboard card" aria-label="Informations de partie">
+<section class="dashboard card" aria-label="Réglages de partie">
   <div class="dash-row">
-    <div class="dash-block records">
-      <span class="dash-label records-label">Records :</span>
-      <span id="records">4T 0 · 6T 0 · 8T 0</span>
+    <div class="mode-selector" aria-label="Nombre de touches">
+      <button class="mode-btn active" data-count="4" type="button">
+        <span class="mode-num">4</span>
+        <span class="mode-txt">touches</span>
+      </button>
+      <button class="mode-btn" data-count="6" type="button">
+        <span class="mode-num">6</span>
+        <span class="mode-txt">touches</span>
+      </button>
+      <button class="mode-btn" data-count="8" type="button">
+        <span class="mode-num">8</span>
+        <span class="mode-txt">touches</span>
+      </button>
     </div>
     <div class="dash-block dash-block--right">
-      <span class="dash-label">Score :</span>
+      <span class="dash-label">Score</span>
       <span id="score" class="dash-value">0</span>
     </div>
   </div>
-  <!-- Conservé pour le JavaScript, mais masqué visuellement. -->
   <span id="mode-readout" aria-hidden="true">4 touches</span>
 </section>
 
-<section class="mode-selector card" aria-label="Nombre de touches">
-  <button class="mode-btn active" data-count="4" type="button">4 touches</button>
-  <button class="mode-btn" data-count="6" type="button">6 touches</button>
-  <button class="mode-btn" data-count="8" type="button">8 touches</button>
-</section>
+<div class="start-block">
+  <button id="btn-start" class="btn-primary btn-commencer" type="button">Commencer</button>
+  <div id="status" aria-live="polite">Prêt à jouer</div>
+</div>
 
 <main class="grid" id="grid" data-count="4" aria-label="Plateau de jeu La Séquence"></main>
 
-<div class="controls">
-  <div id="status" aria-live="polite">Prêt à jouer</div>
-  <button id="btn-start" class="btn-primary" type="button">Commencer</button>
-</div>
+<footer class="records-bar" aria-label="Records">
+  <span class="records-label">Records :</span>
+  <span id="records">4T 0 · 6T 0 · 8T 0</span>
+</footer>
 
 <div class="end-screen" id="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-message">
   <div class="end-card">
@@ -514,14 +655,14 @@
   'use strict';
 
   const TILE_DEFINITIONS = [
-    { color: '#4A7CCC', glow: 'rgba(74,124,204,.55)', frequency: 261.63 },
-    { color: '#CC4A72', glow: 'rgba(204,74,114,.55)', frequency: 329.63 },
-    { color: '#4AB087', glow: 'rgba(74,176,135,.55)', frequency: 392.00 },
-    { color: '#C89A3C', glow: 'rgba(200,154,60,.55)', frequency: 523.25 },
-    { color: '#8B63D9', glow: 'rgba(139,99,217,.55)', frequency: 293.66 },
-    { color: '#35B9C7', glow: 'rgba(53,185,199,.55)', frequency: 349.23 },
-    { color: '#E96A52', glow: 'rgba(233,106,82,.55)', frequency: 440.00 },
-    { color: '#D7E6F5', glow: 'rgba(215,230,245,.6)', frequency: 587.33 }
+    { color: '#4A7CCC', glow: 'rgba(74,124,204,.75)', frequency: 261.63 },
+    { color: '#CC4A72', glow: 'rgba(204,74,114,.75)', frequency: 329.63 },
+    { color: '#4AB087', glow: 'rgba(74,176,135,.75)', frequency: 392.00 },
+    { color: '#C89A3C', glow: 'rgba(200,154,60,.75)', frequency: 523.25 },
+    { color: '#8B63D9', glow: 'rgba(139,99,217,.75)', frequency: 293.66 },
+    { color: '#35B9C7', glow: 'rgba(53,185,199,.75)', frequency: 349.23 },
+    { color: '#E96A52', glow: 'rgba(233,106,82,.75)', frequency: 440.00 },
+    { color: '#D7E6F5', glow: 'rgba(215,230,245,.8)', frequency: 587.33 }
   ];
 
   const grid = document.getElementById('grid');
@@ -536,9 +677,11 @@
   const btnReplay = document.getElementById('btn-replay');
   const modeReadout = document.getElementById('mode-readout');
   const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
+  const btnSon = document.getElementById('btn-son');
 
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+  let audioCtx = null;
+  let soundOn = false;
 
   let tileCount = 4;
   let tiles = [];
@@ -584,14 +727,30 @@
     return '';
   }
 
-  async function ensureAudio() {
-    if (audioCtx && audioCtx.state === 'suspended') {
-      try { await audioCtx.resume(); } catch (_) {}
-    }
+  function updateSoundButton() {
+    btnSon.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    btnSon.setAttribute('aria-label', soundOn ? 'Couper le son' : 'Activer le son');
+    btnSon.title = soundOn ? 'Son activé' : 'Son désactivé';
   }
 
-  function playTone(index, duration = 220) {
-    if (!audioCtx) return;
+  async function unlockAudio() {
+    if (!soundOn || !AudioContextClass) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+    } catch (_) {}
+  }
+
+  async function ensureAudio() {
+    if (!soundOn) return;
+    await unlockAudio();
+  }
+
+  function playTone(index, duration) {
+    if (duration === undefined) duration = 220;
+    if (!soundOn || !audioCtx) return;
 
     const definition = TILE_DEFINITIONS[index];
     const start = audioCtx.currentTime;
@@ -613,7 +772,7 @@
   }
 
   function playVictory() {
-    if (!audioCtx) return;
+    if (!soundOn || !audioCtx) return;
     const notes = [523.25, 659.25, 783.99];
     const start = audioCtx.currentTime;
     notes.forEach((frequency, index) => {
@@ -633,7 +792,7 @@
   }
 
   function playFail() {
-    if (!audioCtx) return;
+    if (!soundOn || !audioCtx) return;
 
     const start = audioCtx.currentTime;
     const oscillator = audioCtx.createOscillator();
@@ -652,7 +811,8 @@
     oscillator.stop(start + 0.52);
   }
 
-  function setStatus(message, isFailure = false) {
+  function setStatus(message, isFailure) {
+    if (isFailure === undefined) isFailure = false;
     statusEl.textContent = message;
     statusEl.classList.toggle('fail', isFailure);
   }
@@ -695,7 +855,9 @@
     disableTiles(true);
   }
 
-  async function lightTile(index, duration = 390, expectedRunId = runId) {
+  async function lightTile(index, duration, expectedRunId) {
+    if (duration === undefined) duration = 390;
+    if (expectedRunId === undefined) expectedRunId = runId;
     const tile = tiles[index];
     if (!tile || expectedRunId !== runId) return;
 
@@ -861,6 +1023,24 @@
   btnStart.addEventListener('click', startGame);
   btnReplay.addEventListener('click', startGame);
 
+  btnSon.addEventListener('click', () => {
+    soundOn = !soundOn;
+    updateSoundButton();
+    if (!soundOn) {
+      if (audioCtx && audioCtx.state === 'running') {
+        try { audioCtx.suspend(); } catch (_) {}
+      }
+      return;
+    }
+    if (!AudioContextClass) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      const ready = audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+      ready.then(() => { playTone(2, 160); }).catch(() => {});
+    } catch (_) {}
+  });
+
+  updateSoundButton();
   updateRecordsDisplay();
   createTiles();
 })();
