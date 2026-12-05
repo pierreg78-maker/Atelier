@@ -3,7 +3,7 @@
    outils/maj_hors_connexion.py : ne pas les modifier à la main. */
 
 // <genere>
-const VERSION = '76496e2396';
+const VERSION = '9c7b6f6b73';
 const FICHIERS = [
   "favicon.svg",
   "hors-connexion.js",
@@ -17,6 +17,8 @@ const FICHIERS = [
   "jeux/definitions/fonts/OFL.txt",
   "jeux/definitions/fonts/eb-garamond-600.woff2",
   "jeux/definitions/",
+  "jeux/intrus/fonts/OFL.txt",
+  "jeux/intrus/fonts/fredoka-700.woff2",
   "jeux/intrus/",
   "jeux/memory/",
   "jeux/mots-meles/",

@@ -15,7 +15,7 @@ JEUX = {
     "les-sosies": ("memory", ["index.html"]),
     "la-sequence": ("simon", ["index.html"]),
     "quizz": ("quiz", ["index.html"]),
-    "intrus": ("intrus", ["index.html"]),
+    "intrus": ("intrus", ["index.html", "fonts"]),
     "Definitions": ("definitions", ["index.html", "fonts"]),
     "anagrammes": ("anagrammes", ["index.html"]),
     "mots_meles_2": ("mots-meles", ["index.html", "listes-mots.json"]),
