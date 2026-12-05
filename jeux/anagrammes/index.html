@@ -5,38 +5,225 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anagrammes</title>
     <style>
+
+        /* —— Menu uniquement (l'écran de jeu garde ses styles inchangés) —— */
+        :root {
+            --menu-bg: #F6EFE4;
+            --menu-ink: #2A2118;
+            --menu-muted: #5C4E42;
+            --menu-coral: #C0453D;
+            --menu-teal: #2A7A6C;
+            --menu-gold: #B8860B;
+            --menu-card: #FFFBF6;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f4f8;
+            font-family: Arial, "Segoe UI", "Liberation Sans", sans-serif;
+            background-color: #f0f4f8; /* fond de l'écran de jeu, inchangé */
+            color: #333;
             margin: 0;
             padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            color: #333;
         }
-        
-        h1 {
-            color: #2c5aa0;
-            margin-bottom: 10px;
+
+        /* Fond chaleureux seulement tant que le menu est visible */
+        body.menu-visible {
+            background:
+                radial-gradient(900px 420px at 15% 0%, rgba(192, 69, 61, 0.13), transparent 58%),
+                radial-gradient(800px 380px at 100% 15%, rgba(42, 122, 108, 0.12), transparent 55%),
+                radial-gradient(700px 360px at 50% 100%, rgba(184, 134, 11, 0.12), transparent 55%),
+                var(--menu-bg);
+            color: var(--menu-ink);
+            padding: 0;
         }
-        
+
         .home-btn-container {
-            position: absolute;
-            top: 20px;
-            left: 20px;
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top, 0px));
+            left: max(12px, env(safe-area-inset-left, 0px));
+            z-index: 20;
         }
-        
+
+        .back-link {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            background: #4A7CCC;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50%;
+            font-family: Arial, "Segoe UI", sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.05;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .back-link:hover { filter: brightness(1.08); }
+        .back-link:active { transform: scale(0.95); }
+
         .container {
             max-width: 900px;
             width: 100%;
             text-align: center;
         }
-        
-        .selection {
-            margin: 30px 0;
+
+        #selection-screen {
+            min-height: 100dvh;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 34rem;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.1rem;
+            padding: 5.5rem 1.25rem 2rem;
         }
-        
+
+        .menu-title {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.35rem;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .title-tile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.7rem;
+            height: 2.7rem;
+            border-radius: 0.55rem;
+            color: #fff;
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18), 0 6px 14px rgba(0, 0, 0, 0.12);
+            transform: rotate(var(--tilt, 0deg));
+        }
+
+        .title-tile.t0 { background: #C0453D; --tilt: -3deg; }
+        .title-tile.t1 { background: #2A7A6C; --tilt: 2deg; }
+        .title-tile.t2 { background: #C59214; --tilt: -2deg; }
+        .title-tile.t3 { background: #3D6FB8; --tilt: 3deg; }
+        .title-tile.t4 { background: #C45C2A; --tilt: -2deg; }
+        .title-tile.t5 { background: #5B8C2A; --tilt: 2deg; }
+        .title-tile.t6 { background: #C0453D; --tilt: 3deg; }
+        .title-tile.t7 { background: #7A5EA8; --tilt: -3deg; }
+        .title-tile.t8 { background: #2A7A6C; --tilt: 2deg; }
+        .title-tile.t9 { background: #C59214; --tilt: -2deg; }
+
+        .menu-lead {
+            margin: 0.2rem 0 0.4rem;
+            max-width: 26rem;
+            font-size: 1.15rem;
+            line-height: 1.45;
+            color: var(--menu-muted);
+            font-weight: 600;
+        }
+
+        .menu-choices {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+            width: 100%;
+            max-width: 26rem;
+            margin: 0;
+        }
+
+        button.menu-choice {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            margin: 0;
+            padding: 1rem 1.15rem;
+            min-height: 4.6rem;
+            border: 2px solid transparent;
+            border-radius: 1.1rem;
+            color: #fff;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16), 0 8px 18px rgba(0, 0, 0, 0.1);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        button.menu-choice:hover { filter: brightness(1.06); transform: translateY(-2px); }
+        button.menu-choice:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16); }
+
+        button.menu-choice.choice-5 { background: #C0453D; }
+        button.menu-choice.choice-6 { background: #C59214; }
+        button.menu-choice.choice-7 { background: #2A7A6C; }
+
+        .choice-num {
+            flex: 0 0 3.1rem;
+            width: 3.1rem;
+            height: 3.1rem;
+            border-radius: 0.7rem;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .choice-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+        .choice-label {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.15;
+        }
+        .choice-hint {
+            font-size: 0.95rem;
+            font-weight: 600;
+            opacity: 0.92;
+        }
+
+        @media (min-width: 720px) {
+            #selection-screen { max-width: 46rem; gap: 1.25rem; }
+            .title-tile { width: 3.15rem; height: 3.15rem; font-size: 1.65rem; }
+            .menu-choices { grid-template-columns: repeat(3, 1fr); max-width: 46rem; gap: 1rem; }
+            button.menu-choice {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                min-height: 10.5rem;
+                padding: 1.25rem 0.8rem;
+                gap: 0.55rem;
+            }
+            .choice-num { width: 3.4rem; height: 3.4rem; font-size: 2.1rem; }
+            .choice-label { font-size: 1.4rem; }
+        }
+
+        @media (max-width: 419px) {
+            #selection-screen { padding-left: 0.85rem; padding-right: 0.85rem; }
+            .menu-title { gap: 0.2rem; }
+            .title-tile { width: 1.82rem; height: 1.82rem; font-size: 1rem; border-radius: 0.38rem; }
+            .back-link { width: 54px; height: 54px; font-size: 9.5px; }
+        }
+
+
         button {
             padding: 12px 24px;
             margin: 10px;
@@ -53,7 +240,7 @@
             background-color: #357abd;
             transform: scale(1.05);
         }
-        
+
         .game-area {
             display: none;
         }
@@ -149,23 +336,51 @@
     </style>
 <script src="../../hors-connexion.js"></script>
 </head>
-<body>
+<body class="menu-visible">
     <div class="home-btn-container">
-        <a href="../../" style="display: inline-block; padding: 8px 14px; background-color: #6BA3FF; color: white; text-decoration: none; border-radius: 50px; font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; text-align: center;">
-            Retour<br>à<br> l'accueil
-        </a>
+        <a class="back-link" href="../../">Retour<br>à<br>l'accueil</a>
     </div>
 
     <div class="container">
-        <h1>Anagrammes</h1>
-        <p>Sélectionnez la longueur des mots :</p>
-        
         <div class="selection" id="selection-screen">
-            <button onclick="startGame(5)">5 lettres</button>
-            <button onclick="startGame(6)">6 lettres</button>
-            <button onclick="startGame(7)">7 lettres et +</button>
+            <h1 class="menu-title" aria-label="Anagrammes">
+                <span class="title-tile t0" aria-hidden="true">A</span>
+                <span class="title-tile t1" aria-hidden="true">N</span>
+                <span class="title-tile t2" aria-hidden="true">A</span>
+                <span class="title-tile t3" aria-hidden="true">G</span>
+                <span class="title-tile t4" aria-hidden="true">R</span>
+                <span class="title-tile t5" aria-hidden="true">A</span>
+                <span class="title-tile t6" aria-hidden="true">M</span>
+                <span class="title-tile t7" aria-hidden="true">M</span>
+                <span class="title-tile t8" aria-hidden="true">E</span>
+                <span class="title-tile t9" aria-hidden="true">S</span>
+            </h1>
+            <p class="menu-lead">Remettez les lettres dans le bon ordre.<br>Choisissez la longueur des mots&nbsp;:</p>
+            <div class="menu-choices">
+                <button type="button" class="menu-choice choice-5" onclick="startGame(5)">
+                    <span class="choice-num">5</span>
+                    <span class="choice-text">
+                        <span class="choice-label">lettres</span>
+                        <span class="choice-hint">Mots courts</span>
+                    </span>
+                </button>
+                <button type="button" class="menu-choice choice-6" onclick="startGame(6)">
+                    <span class="choice-num">6</span>
+                    <span class="choice-text">
+                        <span class="choice-label">lettres</span>
+                        <span class="choice-hint">Mots moyens</span>
+                    </span>
+                </button>
+                <button type="button" class="menu-choice choice-7" onclick="startGame(7)">
+                    <span class="choice-num">7</span>
+                    <span class="choice-text">
+                        <span class="choice-label">lettres et +</span>
+                        <span class="choice-hint">Mots plus longs</span>
+                    </span>
+                </button>
+            </div>
         </div>
-        
+
         <div class="game-area" id="game-screen">
             <div id="level-info" style="font-size: 20px; margin-bottom: 10px;"></div>
             
@@ -229,6 +444,7 @@
             
             document.getElementById("selection-screen").style.display = "none";
             document.getElementById("game-screen").style.display = "block";
+            document.body.classList.remove("menu-visible");
             
             newWord();
         }
@@ -345,7 +561,8 @@
         
         function backToMenu() {
             document.getElementById("game-screen").style.display = "none";
-            document.getElementById("selection-screen").style.display = "block";
+            document.getElementById("selection-screen").style.display = "flex";
+            document.body.classList.add("menu-visible");
             document.getElementById("message").innerHTML = "";
         }
         
