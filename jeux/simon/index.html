@@ -357,15 +357,17 @@
     min-height: 0;
     width: 100%;
     height: 100%;
-    overflow: hidden;
-    border: 3px solid var(--border);
+    overflow: visible;
+    border: 3px solid var(--tile-color);
     border-radius: 15px;
-    background: #0c0c12;
+    background: #0a0a10;
     cursor: pointer;
+    z-index: 0;
     box-shadow:
-      inset 0 0 0 1px rgba(255,255,255,.04),
-      0 5px 13px rgba(0,0,0,.28);
-    transition: transform .08s ease, border-color .12s ease, box-shadow .12s ease;
+      inset 0 0 0 1px rgba(255,255,255,.06),
+      0 0 8px var(--tile-glow),
+      0 4px 12px rgba(0,0,0,.3);
+    transition: transform .08s ease-out, border-color .08s ease-out, box-shadow .08s ease-out;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
@@ -375,9 +377,10 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    opacity: .14;
+    opacity: .28;
     background: var(--tile-color);
-    transition: opacity .12s ease, filter .12s ease, box-shadow .12s ease;
+    pointer-events: none;
+    transition: opacity .08s ease-out, background-color .08s ease-out, filter .08s ease-out, box-shadow .08s ease-out;
   }
 
   .tile::after {
@@ -390,25 +393,37 @@
     border-radius: 50%;
     background: var(--tile-color);
     box-shadow: 0 0 11px var(--tile-color);
-    opacity: .8;
+    opacity: .9;
+    pointer-events: none;
   }
 
   .tile.lit {
-    transform: scale(.965);
-    border-color: #fff4b8;
+    z-index: 2;
+    transform: scale(1.03);
+    border-color: #fff;
     box-shadow:
-      0 0 16px var(--tile-glow),
-      0 0 36px var(--tile-glow),
-      inset 0 0 20px rgba(255,255,255,.18);
+      0 0 8px #fff,
+      0 0 20px var(--tile-lit, var(--tile-color)),
+      0 0 44px var(--tile-glow),
+      0 0 76px var(--tile-glow),
+      inset 0 0 24px rgba(255,255,255,.5);
   }
 
   .tile.lit::before {
     opacity: 1;
-    filter: brightness(1.2) saturate(1.15);
-    box-shadow: inset 0 0 18px rgba(255,255,255,.2);
+    background: var(--tile-lit, var(--tile-color));
+    filter: none;
+    box-shadow: inset 0 0 30px rgba(255,255,255,.45);
   }
 
-  .tile:active:not(:disabled) { transform: scale(.95); }
+  .tile.lit::after {
+    background: #fff;
+    box-shadow: 0 0 14px #fff, 0 0 22px var(--tile-lit, var(--tile-color));
+    opacity: 1;
+  }
+
+  .tile:active:not(:disabled):not(.lit) { transform: scale(.98); }
+  .tile.lit:active:not(:disabled) { transform: scale(1.03); }
   .tile:disabled { cursor: default; }
 
   .records-bar {
@@ -559,6 +574,11 @@
       transition: none !important;
       animation: none !important;
     }
+    .tile.lit,
+    .tile.lit:active:not(:disabled),
+    .tile:active:not(:disabled) {
+      transform: none;
+    }
   }
 </style>
 <script>
@@ -655,14 +675,14 @@
   'use strict';
 
   const TILE_DEFINITIONS = [
-    { color: '#4A7CCC', glow: 'rgba(74,124,204,.75)', frequency: 261.63 },
-    { color: '#CC4A72', glow: 'rgba(204,74,114,.75)', frequency: 329.63 },
-    { color: '#4AB087', glow: 'rgba(74,176,135,.75)', frequency: 392.00 },
-    { color: '#C89A3C', glow: 'rgba(200,154,60,.75)', frequency: 523.25 },
-    { color: '#8B63D9', glow: 'rgba(139,99,217,.75)', frequency: 293.66 },
-    { color: '#35B9C7', glow: 'rgba(53,185,199,.75)', frequency: 349.23 },
-    { color: '#E96A52', glow: 'rgba(233,106,82,.75)', frequency: 440.00 },
-    { color: '#D7E6F5', glow: 'rgba(215,230,245,.8)', frequency: 587.33 }
+    { color: '#4A7CCC', lit: '#6EBAFF', glow: 'rgba(80,170,255,.95)', frequency: 261.63 },
+    { color: '#CC4A72', lit: '#FF6B9E', glow: 'rgba(255,90,150,.95)', frequency: 329.63 },
+    { color: '#4AB087', lit: '#3DFFB0', glow: 'rgba(70,255,180,.95)', frequency: 392.00 },
+    { color: '#C89A3C', lit: '#FFD24A', glow: 'rgba(255,210,70,.95)', frequency: 523.25 },
+    { color: '#8B63D9', lit: '#C9A0FF', glow: 'rgba(190,150,255,.95)', frequency: 293.66 },
+    { color: '#35B9C7', lit: '#4EFFF3', glow: 'rgba(80,255,245,.95)', frequency: 349.23 },
+    { color: '#E96A52', lit: '#FF8A5C', glow: 'rgba(255,130,80,.95)', frequency: 440.00 },
+    { color: '#D7E6F5', lit: '#FFFFFF', glow: 'rgba(230,245,255,.95)', frequency: 587.33 }
   ];
 
   const grid = document.getElementById('grid');
@@ -845,6 +865,7 @@
       tile.dataset.index = String(index);
       tile.setAttribute('aria-label', `Touche ${index + 1}`);
       tile.style.setProperty('--tile-color', definition.color);
+      tile.style.setProperty('--tile-lit', definition.lit);
       tile.style.setProperty('--tile-glow', definition.glow);
       tile.addEventListener('click', () => handleTileClick(index));
       fragment.appendChild(tile);
